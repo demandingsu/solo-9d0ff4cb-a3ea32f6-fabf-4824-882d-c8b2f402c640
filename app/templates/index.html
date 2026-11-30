@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剧场字幕屏可视性管理（侧视图）</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>剧场字幕屏可视性管理 <small>侧视图</small></h1>
+
+<div id="summary" class="summary"></div>
+<div id="msg" class="msg hidden"></div>
+
+<div class="layout">
+  <div class="left">
+    <svg id="view" viewBox="0 0 920 430" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend">
+      <span><i class="dot normal"></i>普通座位</span>
+      <span><i class="dot confirmed"></i>字幕席·已确认</span>
+      <span><i class="dot pending"></i>字幕席·待处理（仍算已确认）</span>
+      <span><i class="bar screen1"></i>主屏字幕区</span>
+      <span><i class="bar screen2"></i>备用屏字幕区</span>
+      <span><i class="bar baffle"></i>竖直挡板</span>
+      <span><i class="line ok"></i>视线（看全）</span>
+      <span><i class="line bad"></i>视线（受挡）</span>
+    </div>
+
+    <h2>座位</h2>
+    <table id="seats"><thead><tr>
+      <th>席位</th><th>眼点 x</th><th>眼点高 z</th><th>状态</th><th>所属屏</th><th>当前可看全</th><th></th>
+    </tr></thead><tbody></tbody></table>
+
+    <h2>竖直挡板</h2>
+    <table id="baffles"><thead><tr>
+      <th>名称</th><th>x</th><th>下端 z</th><th>上端 z</th><th></th>
+    </tr></thead><tbody></tbody></table>
+
+    <h2>屏（两块）</h2>
+    <table id="screens"><thead><tr>
+      <th>屏</th><th>x</th><th>字幕区下端</th><th>字幕区上端</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="right">
+    <section>
+      <h3>① 录入座位眼点</h3>
+      <form id="f-seat">
+        <label>席位名 <input name="label" placeholder="如 池座A3"></label>
+        <label>眼点 x <input name="x" type="number" step="any" required></label>
+        <label>眼点高 z <input name="z" type="number" step="any" required></label>
+        <button>录入</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>② 补录竖直挡板</h3>
+      <form id="f-baffle">
+        <label>名称 <input name="label" placeholder="如 新装灯杆"></label>
+        <label>位置 x <input name="x" type="number" step="any" required></label>
+        <label>下端 z <input name="z_bottom" type="number" step="any" required></label>
+        <label>上端 z <input name="z_top" type="number" step="any" required></label>
+        <button>补录（受挡字幕席→待处理）</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>③ 屏位录入（直接设置）</h3>
+      <form id="f-screen">
+        <label>屏 <select name="screen_id"></select></label>
+        <label>位置 x <input name="x" type="number" step="any" required></label>
+        <label>字幕区下端 <input name="zone_bottom" type="number" step="any" required></label>
+        <label>字幕区上端 <input name="zone_top" type="number" step="any" required></label>
+        <button>直接设置</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>④ 确认字幕席</h3>
+      <form id="f-confirm">
+        <label>座位 <select name="seat_id"></select></label>
+        <label>屏 <select name="screen_id"></select></label>
+        <button>确认（须看全该屏字幕区）</button>
+      </form>
+    </section>
+
+    <section class="trial">
+      <h3>⑤ 舞监试摆屏位</h3>
+      <form id="f-trial">
+        <label>屏 <select name="screen_id"></select></label>
+        <label>新位置 x <input name="x" type="number" step="any" required></label>
+        <label>新字幕区下端 <input name="zone_bottom" type="number" step="any" required></label>
+        <label>新字幕区上端 <input name="zone_top" type="number" step="any" required></label>
+        <div class="btnrow">
+          <button type="button" id="btn-preview">预览</button>
+          <button type="submit">提交（全部字幕席看全才生效）</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h3>⑥ 批量同时提交 <small>按顺序生效，后生效的操作按最新状态判断</small></h3>
+      <textarea id="batch-json" rows="8" spellcheck="false"></textarea>
+      <div class="btnrow">
+        <button type="button" id="btn-batch-example">填入示例</button>
+        <button type="button" id="btn-batch">提交批量</button>
+      </div>
+      <ul id="batch-result"></ul>
+    </section>
+
+    <section>
+      <h3>⑦ 演示数据</h3>
+      <div class="btnrow">
+        <button type="button" id="btn-seed">载入示例场景</button>
+        <button type="button" id="btn-reset" class="danger">清空全部</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

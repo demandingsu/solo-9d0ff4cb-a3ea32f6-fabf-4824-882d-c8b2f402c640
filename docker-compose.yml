@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    image: subtitle-stage:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - subtitle-data:/data
+    restart: unless-stopped
+
+volumes:
+  subtitle-data:

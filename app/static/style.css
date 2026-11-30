@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  margin: 0; padding: 16px 24px; color: #222; background: #f6f7f9;
+}
+h1 { font-size: 22px; margin: 4px 0 10px; }
+h1 small { font-weight: normal; color: #666; font-size: 14px; }
+h2 { font-size: 15px; margin: 14px 0 6px; }
+h3 { font-size: 14px; margin: 0 0 8px; }
+h3 small { font-weight: normal; color: #777; }
+
+.summary { font-weight: 600; margin-bottom: 8px; }
+.msg { padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
+.msg.ok { background: #e6f6e6; border: 1px solid #7ec87e; }
+.msg.err { background: #fdecec; border: 1px solid #e08a8a; }
+.msg.hidden { display: none; }
+
+.layout { display: flex; gap: 24px; align-items: flex-start; }
+.left { flex: 1 1 640px; min-width: 0; }
+.right { flex: 0 0 360px; display: flex; flex-direction: column; gap: 12px; }
+
+svg { width: 100%; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #555; margin: 6px 2px; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.legend .dot.normal { background: #9aa3ad; }
+.legend .dot.confirmed { background: #2e9e4f; }
+.legend .dot.pending { background: #e8912d; }
+.legend .bar { display: inline-block; width: 4px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+.legend .bar.screen1 { background: #2563eb; }
+.legend .bar.screen2 { background: #8b5cf6; }
+.legend .bar.baffle { background: #8a5a2b; }
+.legend .line { display: inline-block; width: 18px; height: 0; border-top: 2px solid; margin-right: 4px; vertical-align: 3px; }
+.legend .line.ok { border-color: #2e9e4f; }
+.legend .line.bad { border-color: #d33; }
+
+/* SVG 元素 */
+.ground { stroke: #999; stroke-width: 1.5; }
+.axis { font-size: 11px; fill: #888; }
+.lbl { font-size: 11px; fill: #555; }
+.lbl.strong { font-weight: 700; fill: #333; }
+.lbl.trial { fill: #d97706; font-weight: 700; }
+.seat-lbl { text-anchor: middle; }
+.screen-pole { stroke: #ccc; stroke-width: 2; stroke-dasharray: 3 4; }
+.screen-line { stroke-width: 7; stroke-linecap: round; }
+.screen-line.s1 { stroke: #2563eb; }
+.screen-line.s2 { stroke: #8b5cf6; }
+.baffle-line { stroke: #8a5a2b; stroke-width: 6; stroke-linecap: round; }
+.trial-line { stroke: #d97706; stroke-width: 6; stroke-dasharray: 6 5; stroke-linecap: round; opacity: .8; }
+.sight { stroke-width: 1.2; opacity: .55; }
+.sight.ok { stroke: #2e9e4f; }
+.sight.bad { stroke: #d33; stroke-dasharray: 4 3; opacity: .8; }
+.seat { stroke: #fff; stroke-width: 1.5; }
+.seat.normal { fill: #9aa3ad; }
+.seat.confirmed { fill: #2e9e4f; }
+.seat.pending { fill: #e8912d; }
+
+table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; }
+th, td { border: 1px solid #e2e5e9; padding: 5px 8px; text-align: left; }
+th { background: #eef1f4; }
+td button { margin-right: 4px; padding: 2px 8px; font-size: 12px; }
+tr.row-confirmed td { background: #f0faf2; }
+tr.row-pending td { background: #fdf4e7; }
+
+section { background: #fff; border: 1px solid #e2e5e9; border-radius: 8px; padding: 12px 14px; }
+section.trial { border-color: #d97706; }
+form label { display: block; font-size: 13px; margin-bottom: 6px; }
+form input, form select { width: 100%; padding: 4px 6px; margin-top: 2px; border: 1px solid #c9cfd6; border-radius: 4px; font-size: 13px; }
+button { padding: 6px 12px; border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 5px; cursor: pointer; font-size: 13px; }
+button:hover { filter: brightness(1.08); }
+button.danger { background: #fff; color: #c0392b; border-color: #c0392b; }
+.btnrow { display: flex; gap: 8px; margin-top: 6px; }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid #c9cfd6; border-radius: 4px; padding: 6px; }
+#batch-result { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+#batch-result li.ok { color: #1c7c35; }
+#batch-result li.err { color: #c0392b; }
