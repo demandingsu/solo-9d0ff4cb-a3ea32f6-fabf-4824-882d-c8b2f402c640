@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字幕屏 · {{ screen_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='play.css') }}">
+</head>
+<body class="display-body" data-mode="loading">
+<div id="stage">
+  <div id="notice-banner" class="hidden">
+    <div class="notice-tag">通知</div>
+    <div id="notice-text" class="notice-text"></div>
+    <div id="notice-countdown" class="countdown"></div>
+  </div>
+  <div id="subtitle" class="subtitle"></div>
+  <div id="standby" class="standby hidden">待机 · {{ screen_name }}（屏 #{{ screen_id }}）</div>
+  <div id="meta" class="meta">{{ screen_name }} · <span id="clock"></span></div>
+</div>
+
+<script>
+  window.SCREEN_ID = {{ screen_id }};
+  window.SCREEN_NAME = {{ screen_name|tojson }};
+</script>
+<script src="{{ url_for('static', filename='display.js') }}"></script>
+</body>
+</html>

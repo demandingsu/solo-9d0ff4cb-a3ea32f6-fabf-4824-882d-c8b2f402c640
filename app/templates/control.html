@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>舞监字幕控制台</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='play.css') }}">
+</head>
+<body class="control-body">
+<h1>舞监字幕控制台 <small>正稿轮播 · 通知插播</small></h1>
+
+<div class="toplinks">
+  <a href="/">← 字幕屏可视性管理</a>
+  <a id="display-link" href="#" target="_blank" rel="noopener">在新标签打开该屏显示页 →</a>
+</div>
+
+<div id="msg" class="msg hidden"></div>
+
+<div class="play-layout">
+  <div class="play-left">
+    <section>
+      <h3>① 选择已录入的屏</h3>
+      <form id="f-screen-pick">
+        <label>屏
+          <select name="screen_id" id="screen-select"></select>
+        </label>
+      </form>
+    </section>
+
+    <section>
+      <h3>② 开播正稿（逐句字幕）</h3>
+      <p class="hint">每行一句，格式「字幕内容 | 显示秒数」，分隔符可用 <code>|</code>、<code>｜</code> 或 Tab。</p>
+      <textarea id="lines-text" rows="8" spellcheck="false"
+        placeholder="开场白 | 3&#10;第一句台词 | 4&#10;第二句台词 | 5"></textarea>
+      <div class="btnrow">
+        <button type="button" id="btn-lines-example">填入示例字幕</button>
+        <button type="button" id="btn-start" class="primary">开播</button>
+        <button type="button" id="btn-stop" class="danger">停止并清屏</button>
+      </div>
+    </section>
+
+    <section class="notice-box">
+      <h3>③ 插播通知（正稿暂停在当前句）</h3>
+      <form id="f-notice">
+        <label>通知内容 <input name="text" id="notice-text" placeholder="如：中场休息 10 分钟"></label>
+        <label>显示时长（秒） <input name="duration" id="notice-duration" type="number" step="any" min="0.1" value="10"></label>
+        <div class="btnrow">
+          <button type="submit" id="btn-notice" class="primary">插播 / 换通知（重新计时）</button>
+          <button type="button" id="btn-notice-remove" class="danger">手动撤下通知</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="play-right">
+    <section>
+      <h3>实时状态 <small>每 0.5 秒刷新，计时以服务器为准</small></h3>
+      <div id="status-panel" class="status-panel"></div>
+    </section>
+    <section>
+      <h3>正稿分句</h3>
+      <ol id="lines-list" class="lines-list"></ol>
+    </section>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='play.js') }}"></script>
+</body>
+</html>

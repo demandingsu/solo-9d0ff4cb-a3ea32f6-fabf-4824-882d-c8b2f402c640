@@ -1,9 +1,10 @@
 """Flask 入口：网页 + JSON API。"""
 import math
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, abort, jsonify, render_template, request
 
 import ops
+import playback
 from db import connect, init_db, write_tx
 from geometry import blocking_baffles
 
@@ -13,6 +14,12 @@ app = Flask(__name__)
 @app.errorhandler(ops.OpError)
 def handle_op_error(exc):
     """业务校验错误统一返回 400 + 中文消息。"""
+    return jsonify({"ok": False, "message": str(exc)}), 400
+
+
+@app.errorhandler(playback.PlaybackError)
+def handle_playback_error(exc):
+    """播放业务校验错误统一返回 400 + 中文消息。"""
     return jsonify({"ok": False, "message": str(exc)}), 400
 
 
@@ -54,6 +61,26 @@ def run_write(fn):
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/control")
+def control_page():
+    """舞监控制页：开播正稿、插播/换/撤通知。"""
+    return render_template("control.html")
+
+
+@app.get("/display")
+def display_page():
+    """屏上显示页：靠轮询服务器状态呈现当下该播的内容。"""
+    screen_id = request.args.get("screen_id", type=int)
+    conn = get_conn()
+    try:
+        if screen_id is None:
+            abort(400)
+        screen = ops.get_screen(conn, screen_id)  # 不存在会抛 OpError → 400
+    finally:
+        conn.close()
+    return render_template("display.html", screen_id=screen_id, screen_name=screen["name"])
 
 
 # ---------- 状态查询 ----------
@@ -176,6 +203,72 @@ def api_batch():
     if not isinstance(op_list, list):
         return jsonify({"ok": False, "message": "ops 必须是操作列表"}), 400
     return run_write(lambda c: ops.op_batch(c, op_list))
+
+
+# ---------- 字幕播放 / 通知插播 ----------
+
+def _screen_id(data):
+    raw = data.get("screen_id")
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        raise playback.PlaybackError(f"screen_id 不是整数: {raw!r}")
+
+
+@app.get("/api/play/state")
+def api_play_state():
+    """单块屏的当下播放状态；不带 screen_id 时返回全部屏。"""
+    conn = get_conn()
+    try:
+        sid = request.args.get("screen_id", type=int)
+        t = playback.now()
+        if sid is None:
+            screens = ops.all_screens(conn)
+            return jsonify({
+                "ok": True,
+                "server_time": t,
+                "screens": [
+                    {"id": s["id"], "name": s["name"],
+                     **playback.get_screen_state(conn, s["id"], t)}
+                    for s in screens
+                ],
+            })
+        playback.require_screen(conn, sid)
+        result = playback.get_screen_state(conn, sid, t)
+        result["lines"] = playback.current_lines(conn, sid)
+        return jsonify({"ok": True, **result})
+    finally:
+        conn.close()
+
+
+@app.post("/api/play/start")
+def api_play_start():
+    data = request.get_json(force=True)
+    sid = _screen_id(data)
+    raw_text = data.get("lines_text", "")
+    return run_write(lambda c: playback.op_start_script(c, sid, raw_text))
+
+
+@app.post("/api/play/notice")
+def api_play_notice():
+    data = request.get_json(force=True)
+    sid = _screen_id(data)
+    return run_write(lambda c: playback.op_start_notice(
+        c, sid, data.get("text", ""), data.get("duration")))
+
+
+@app.post("/api/play/notice/remove")
+def api_play_notice_remove():
+    data = request.get_json(force=True)
+    sid = _screen_id(data)
+    return run_write(lambda c: playback.op_remove_notice(c, sid))
+
+
+@app.post("/api/play/stop")
+def api_play_stop():
+    data = request.get_json(force=True)
+    sid = _screen_id(data)
+    return run_write(lambda c: playback.op_stop(c, sid))
 
 
 # ---------- 演示数据 ----------

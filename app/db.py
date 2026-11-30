@@ -27,6 +27,26 @@ CREATE TABLE IF NOT EXISTS baffles (
     z_bottom REAL NOT NULL,
     z_top REAL NOT NULL
 );
+-- 字幕播放 / 通知插播：只追加的事件日志，状态由事件按单调时钟重放得到，
+-- 任何页面（含全部关闭后重开）都能算出“当下该播什么”。
+CREATE TABLE IF NOT EXISTS play_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    screen_id INTEGER NOT NULL REFERENCES screens(id),
+    kind TEXT NOT NULL
+        CHECK (kind IN ('script_start', 'notice_start', 'notice_remove')),
+    t REAL NOT NULL,            -- time.monotonic() 秒，服务器时钟
+    payload TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_play_events_screen
+    ON play_events (screen_id, id);
+-- 当前轮播的逐句字幕（随 script_start 整体替换）
+CREATE TABLE IF NOT EXISTS play_lines (
+    screen_id INTEGER NOT NULL REFERENCES screens(id),
+    idx INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    duration REAL NOT NULL,
+    PRIMARY KEY (screen_id, idx)
+);
 """
 
 # 两块屏：主屏、备用屏（初始同位，可录入/试摆修改）
